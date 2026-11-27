@@ -1,6 +1,9 @@
 # Version (development version)
 
- * ...
+## Bug Fixes
+
+ * Email address validation was too strict and did not allow hyphens
+   in the domain name.
 
 
 # Version 0.29.0 (2026-06-26)

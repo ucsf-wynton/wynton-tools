@@ -65,8 +65,8 @@ email_pattern() {
 
     ## Instead, we check with a very basic pattern, cf. https://stackoverflow.com/a/201447/1072091
     tld="[[:alpha:]]+"
-    domain="[[:alnum:]]+"
-    username="[[:alnum:]._'-]+"   ## yes, you can use apostrophes /HB 2023-10-04
+    domain="[[:alnum:]]([[:alnum:]-]*[[:alnum:]])?"  ## hyphens allowed, but not first or last, e.g. 'u-bordeaux' /HB 2026-11-27
+    username="[[:alnum:]._'+-]+"   ## yes, you can use apostrophes /HB 2023-10-04; '+' for subaddressing
     echo "^${username}@(${domain}[.])+${tld}$"
 }
 
