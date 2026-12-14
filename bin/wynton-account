@@ -422,10 +422,14 @@ if [[ $action == "validate" ]]; then
     else
         echo "* HOME: ${red}${home:-N/A}${reset}"
     fi
-    if [[ -d "${home_orphaned}" ]]; then
-        echo "* HOME orphaned: ${green}${home_orphaned:-N/A}${reset}"
+    if [[ -n "${home_orphaned}" ]]; then
+        if [[ -d "${home_orphaned}" ]]; then
+            echo "* HOME orphaned: ${green}${home_orphaned:-N/A}${reset}"
+        else
+            echo "* HOME orphaned: ${red}${home_orphaned:-N/A}${reset}"
+        fi
     else
-        echo "* HOME orphaned: ${red}${home_orphaned:-N/A}${reset}"
+        echo "* HOME orphaned: ${home_orphaned:-N/A}"
     fi
     
     echo "* HOME disk quota: $(pretty_int "$(( beegfs_home_quota[0] / 1024**3 / 2 ))") GiB (${beegfs_home_quota[3]}%) used out of $(pretty_int "$(( beegfs_home_quota[1] / 1024**3 / 2 ))") GiB (buddy mirrored)"
