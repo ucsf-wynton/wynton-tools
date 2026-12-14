@@ -1,5 +1,9 @@
 # Version (development version)
 
+## New Features
+
+ * `wynton account` is now aware of "orphaned" HOME folders.
+
 ## Bug Fixes
 
  * Email address validation was too strict and did not allow hyphens

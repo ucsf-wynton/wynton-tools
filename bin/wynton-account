@@ -219,6 +219,11 @@ else
     home=$(getent passwd "$user" | cut -d: -f6)
 fi
 
+home_orphaned="/wynton/home/_orphan/${user}"
+if [[ ! -d "${home_orphaned}" ]]; then
+    home_orphaned=
+fi    
+
 uid=$(id --user "$user" 2> /dev/null)
 gid=$(id --group "$user" 2> /dev/null)
 group=$(id --group --name "$user" 2> /dev/null)
@@ -276,6 +281,7 @@ if $debug; then
     mdebug "gid: $gid"
     mdebug "home: $home"
     mdebug "HOME: $HOME"
+    mdebug "home_orphaned: $home_orphaned"
     mdebug "run_as: [n=${#run_as[@]}] ${run_as[*]}"
     mdebug "as_admin: ${as_admin}"
     mdebug "as_user: ${as_user}"
@@ -410,9 +416,13 @@ if [[ $action == "validate" ]]; then
         n_members=$(ldap_search "FacultySponsor=${faculty_sponsor}" | grep -c -E "^uid:")
         echo "* Faculty sponsor: ${faculty_sponsor} (${n_members} sponsees)"
     fi
+    
     echo "* HOME: ${home:-N/A}"
+    echo "* HOME orphaned: ${home_orphaned:-N/A}"
+    
     echo "* HOME disk quota: $(pretty_int "$(( beegfs_home_quota[0] / 1024**3 / 2 ))") GiB (${beegfs_home_quota[3]}%) used out of $(pretty_int "$(( beegfs_home_quota[1] / 1024**3 / 2 ))") GiB (buddy mirrored)"
     echo "* HOME file chunks: $(pretty_int "${beegfs_home_quota[4]}")"
+
     for kk in $(seq "${#groups[@]}"); do
         group_kk=${groups[$((kk-1))]}
         if skip_group_quota "${group_kk}"; then
@@ -623,9 +633,10 @@ if [[ $action == "validate" ]]; then
                     fail "HOME folder is not owned by user"
                     hint_for_admin "HOME folder is owned by '${owner}'"
                 fi
-            else
+            elif [[ -d "${home_orphaned}" ]]; then
+                note "HOME folder does not exist, but orphaned HOME folder exists"
+	    else
                 fail "HOME folder does not exist"
-                skip "HOME folder is owned by user"
             fi
         fi
 
